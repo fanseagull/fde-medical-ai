@@ -44,13 +44,16 @@ build/
 ### 依赖 jar（由 Maven 统一管理，不入库）
 lib/*.jar
 
-### ========== 患者隐私数据，严禁入库 ==========
+### ========== 数据文件一律不入库 ==========
+*.pdf
+*.csv
+*.log
+
+### 运行产物
 解读结果*/
 AI解读输入*/
-全部体检数据.csv
-报告清单.csv
 *_原文.txt
 *_检验结果.csv
 *_run_log.txt
 _batch_log.txt
-*.log
+samples/_preview.png
