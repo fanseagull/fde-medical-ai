@@ -1,0 +1,56 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### IntelliJ 工程配置（各自本地保留）
+.idea/
+
+### 依赖 jar（由 Maven 统一管理，不入库）
+lib/*.jar
+
+### ========== 患者隐私数据，严禁入库 ==========
+解读结果*/
+AI解读输入*/
+全部体检数据.csv
+报告清单.csv
+*_原文.txt
+*_检验结果.csv
+*_run_log.txt
+_batch_log.txt
+*.log
