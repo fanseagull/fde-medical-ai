@@ -22,8 +22,6 @@ import java.util.regex.Pattern;
  */
 public class PromptBuilder {
 
-    static final String OUT_DIR = "D:\\Projects\\demo\\AI解读输入";
-
     static final Pattern P_SEX_AGE = Pattern.compile("(\\S+?)\\s*\\((男|女)\\s*\\)\\s*(\\d+)\\s*岁");
     static final Pattern P_UNIT   = Pattern.compile("单\\s+位\\s+(.+)");
     static final Pattern P_DATE   = Pattern.compile("检查日期\\s*(\\d{4}-\\d{2}-\\d{2})");
@@ -162,8 +160,8 @@ public class PromptBuilder {
         sb.append("6. 全文控制在 1200 字以内。\n");
 
         // ---------- 写文件 ----------
-        Files.createDirectories(Paths.get(OUT_DIR));
-        Path out = Paths.get(OUT_DIR, "AI解读输入_" + name + ".txt");
+        Files.createDirectories(Config.outputDir());
+        Path out = Config.outputDir().resolve("AI解读输入_" + name + ".txt");
         Files.write(out, sb.toString().getBytes(StandardCharsets.UTF_8));
 
         System.out.println("受检者      : " + name + "（" + sex + " " + age + " 岁）");

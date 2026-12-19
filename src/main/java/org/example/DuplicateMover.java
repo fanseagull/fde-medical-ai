@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  */
 public class DuplicateMover {
 
-    static final Path DIR = Paths.get("D:\\樊容辰\\尚颐堂体检报告解读助手\\HealthReport-PDF");
+    static final Path DIR = Config.reportsDir();
     static final Path DUP_DIR = DIR.resolve("重复文件");
 
     /** true = 只看不动；确认无误后改成 false 再运行。 */

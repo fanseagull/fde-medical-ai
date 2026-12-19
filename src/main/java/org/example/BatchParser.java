@@ -25,9 +25,6 @@ import java.util.regex.Pattern;
  */
 public class BatchParser {
 
-    static final String DIR = "D:\\樊容辰\\尚颐堂体检报告解读助手\\HealthReport-PDF";
-    static final String OUT = "D:\\Projects\\demo\\全部体检数据.csv";
-
     static final Pattern ROW = Pattern.compile(
             "^(.+?)\\s+(\\S+)\\s+(\\S+)\\s+([↓↑\\-])\\s+(.+)$");
     static final Pattern CODE = Pattern.compile("(\\d{8,})");
@@ -39,7 +36,7 @@ public class BatchParser {
 
         // 1. 收集文件
         List<Path> files = new ArrayList<>();
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Paths.get(DIR), "*.pdf")) {
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Config.reportsDir(), "*.pdf")) {
             for (Path p : ds) files.add(p);
         }
         files.sort(Comparator.comparing(p -> p.getFileName().toString()));
@@ -117,7 +114,9 @@ public class BatchParser {
         }
 
         // 3. 写文件
-        Files.write(Paths.get(OUT), csv, StandardCharsets.UTF_8);
+        Files.createDirectories(Config.outputDir());
+        Path out = Config.outputDir().resolve("全部体检数据.csv");
+        Files.write(out, csv, StandardCharsets.UTF_8);
 
         // 4. 汇报
         System.out.println("========================================");
@@ -145,6 +144,6 @@ public class BatchParser {
                 .limit(5)
                 .forEach(e -> System.out.println("  " + e.getKey() + ": " + e.getValue() + " 项"));
 
-        System.out.println("\n总表已写入: " + OUT);
+        System.out.println("\n总表已写入: " + out.toAbsolutePath());
     }
 }

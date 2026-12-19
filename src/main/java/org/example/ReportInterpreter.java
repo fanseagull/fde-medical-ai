@@ -103,7 +103,8 @@ public class ReportInterpreter {
         } else {
             String name = promptPath.getFileName().toString()
                     .replace("AI解读输入_", "").replace(".txt", "");
-            out = Paths.get("D:\\Projects\\demo\\解读结果_" + name + ".txt");
+            Files.createDirectories(Config.outputDir());
+            out = Config.outputDir().resolve("解读结果_" + name + ".txt");
         }
         Files.writeString(out, answer, StandardCharsets.UTF_8);
 

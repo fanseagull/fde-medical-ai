@@ -14,12 +14,13 @@ import java.io.IOException;
  */
 public class PdfReader {
 
-    static final String FILE =
-            "D:\\樊容辰\\尚颐堂体检报告解读助手\\HealthReport-PDF\\662610150001程珂.pdf";
-
     public static void main(String[] args) {
 
-        String file = args.length > 0 ? args[0] : FILE;
+        if (args.length == 0) {
+            System.out.println("用法: PdfReader <报告PDF路径>");
+            return;
+        }
+        String file = args[0];
         File f = new File(file);
         if (!f.exists()) {
             System.out.println("找不到文件: " + file);
@@ -49,7 +50,8 @@ public class PdfReader {
 
             // 全文另存一份，方便完整查看
             String outName = f.getName().replaceAll("\\.pdf$", "").replaceAll("^\\d+", "");
-            java.nio.file.Path dump = java.nio.file.Paths.get("D:\\Projects\\demo\\" + outName + "_原文.txt");
+            java.nio.file.Path dump = Config.outputDir().resolve(outName + "_原文.txt");
+            java.nio.file.Files.createDirectories(Config.outputDir());
             java.nio.file.Files.write(dump, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             System.out.println("\n全文已保存: " + dump);
 

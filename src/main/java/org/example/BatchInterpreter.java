@@ -32,8 +32,6 @@ import java.util.regex.Pattern;
  */
 public class BatchInterpreter {
 
-    static final String DIR  = "D:\\樊容辰\\尚颐堂体检报告解读助手\\HealthReport-PDF";
-    static final String OUT_DIR = "D:\\Projects\\demo\\解读结果";
     static final String URL = "https://ark.cn-beijing.volces.com/api/v3/chat/completions";
     static final String MODEL = "doubao-seed-2-2-turbo-261215";
 
@@ -57,10 +55,10 @@ public class BatchInterpreter {
 
         int limit = args.length > 0 ? Integer.parseInt(args[0]) : Integer.MAX_VALUE;
 
-        Files.createDirectories(Paths.get(OUT_DIR));
+        Files.createDirectories(Config.outputDir());
 
         List<Path> files = new ArrayList<>();
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Paths.get(DIR), "*.pdf")) {
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(Config.reportsDir(), "*.pdf")) {
             for (Path p : ds) files.add(p);
         }
         files.sort(Comparator.comparing(p -> p.getFileName().toString()));
@@ -76,7 +74,7 @@ public class BatchInterpreter {
             String fileName = pdf.getFileName().toString();
             String base = fileName.substring(0, fileName.length() - 4);
             String name = base.replaceAll("^\\d+", "").replaceAll("_\\d*$", "").trim();
-            Path outFile = Paths.get(OUT_DIR, "解读结果_" + name + ".txt");
+            Path outFile = Config.outputDir().resolve("解读结果_" + name + ".txt");
 
             if (Files.exists(outFile)) {
                 skipped++;
@@ -226,7 +224,7 @@ public class BatchInterpreter {
         System.out.println("失败        : " + failed + " 份");
         System.out.println("总 tokens   : " + totalTokens);
         System.out.println("总耗时      : " + String.format("%.1f", totalSec) + " 秒");
-        System.out.println("输出目录    : " + OUT_DIR);
+        System.out.println("输出目录    : " + Config.outputDir().toAbsolutePath());
         System.out.println("========================================");
     }
 

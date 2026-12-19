@@ -68,6 +68,7 @@ PDF 文件
 | `FirstApiCall` | 最小可用 HTTP 连通性验证 |
 | `ReportInterpreter` | 读提示词 txt → 调 API → 存解读 |
 | `BatchInterpreter` | 批量跑全目录，已生成自动跳过，支持断点续跑 |
+| `Config` | 路径配置：系统属性 > 环境变量 > 相对默认目录 |
 
 ---
 
@@ -139,21 +140,35 @@ PDF 文件
 环境：JDK 17、Maven 3.10+、Windows PowerShell
 
 ```powershell
-# 1. 配置密钥（用户级环境变量，不写入仓库）
+# 1. 密钥（用户级环境变量，不写入仓库）
 [Environment]::SetEnvironmentVariable('ARK_API_KEY', 'ark-xxxxxxxx', 'User')
 
-# 2. 编译
+# 2. 目录配置（也可用 -Dreports.dir=... / -Doutput.dir=... 覆盖）
+[Environment]::SetEnvironmentVariable('HEALTH_REPORT_DIR', 'D:\体检报告\PDF', 'User')
+[Environment]::SetEnvironmentVariable('HEALTH_OUTPUT_DIR', 'D:\体检报告\输出', 'User')
+
+# 3. 编译
 mvn -q -DskipTests compile
 
-# 3. 单份解读
-java "-Dfile.encoding=UTF-8" -cp "target\classes;lib\*" org.example.ReportInterpreter "输入文件.txt"
+# 4. 单份解读
+java "-Dfile.encoding=UTF-8" -cp "target\classes;lib\*" org.example.ReportInterpreter "输出\AI解读输入_某某.txt"
 
-# 4. 批量（参数为本次最多处理份数，省略则全量；已生成的自动跳过）
+# 5. 批量（参数为本次最多处理份数，省略则全量；已生成的自动跳过）
 java "-Dfile.encoding=UTF-8" -cp "target\classes;lib\*" org.example.BatchInterpreter 10
 ```
 
+### 路径配置优先级
+
+`Config` 类把「报告在哪、结果放哪」从代码里拿了出来，优先级：
+
+| 级别 | 写法 | 适用 |
+|---|---|---|
+| 1 | `-Dreports.dir=...` `-Doutput.dir=...` | 临时换目录跑一次 |
+| 2 | `HEALTH_REPORT_DIR` / `HEALTH_OUTPUT_DIR` | 本机长期配置 |
+| 3 | `./reports` / `./output` | 默认值，克隆下来就能跑 |
+
 > `-Dfile.encoding=UTF-8` 必须加引号，否则 PowerShell 会拆参数导致"找不到主类"。
-> 报告目录、输出目录在类顶部以常量定义，接入新机构时改这两处即可。
+> 接入新机构时只需改环境变量，源码不用动。
 
 ---
 

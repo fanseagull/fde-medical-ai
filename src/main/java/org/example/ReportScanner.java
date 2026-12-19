@@ -22,9 +22,7 @@ import java.util.regex.Pattern;
  */
 public class ReportScanner {
 
-    // ===== 改这两行就能换文件夹、换输出位置 =====
-    static final String DIR = "D:\\樊容辰\\尚颐堂体检报告解读助手\\HealthReport-PDF";
-    static final String OUT = "D:\\Projects\\demo\\报告清单.csv";
+    // 报告目录与输出位置统一由 Config 提供，见 Config.reportsDir() / outputDir()
 
     // 文件名里连续 8 位以上数字 = 体检号
     static final Pattern CODE = Pattern.compile("(\\d{8,})");
@@ -35,7 +33,7 @@ public class ReportScanner {
         Map<String, List<Path>> byCode = new TreeMap<>();
         int total = 0;
 
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(DIR), "*.pdf")) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(Config.reportsDir(), "*.pdf")) {
             for (Path p : stream) {
                 total++;
                 Matcher m = CODE.matcher(p.getFileName().toString());
@@ -59,8 +57,9 @@ public class ReportScanner {
         }
 
         // 先写 .tmp，再替换正式文件：目标被占用时不会写坏原文件
-        Path out = Paths.get(OUT);
-        Path tmp = Paths.get(OUT + ".tmp");
+        Files.createDirectories(Config.outputDir());
+        Path out = Config.outputDir().resolve("报告清单.csv");
+        Path tmp = out.resolveSibling(out.getFileName() + ".tmp");
         Files.write(tmp, rows, StandardCharsets.UTF_8);
 
         System.out.println("PDF 文件总数      : " + total);
@@ -68,7 +67,7 @@ public class ReportScanner {
 
         try {
             Files.move(tmp, out, StandardCopyOption.REPLACE_EXISTING);
-            System.out.println("清单已写入        : " + OUT);
+            System.out.println("清单已写入        : " + out.toAbsolutePath());
         } catch (IOException ex) {
             System.out.println("!! 目标文件被占用，已先生成临时文件: " + tmp);
             System.out.println("!! 请关闭 Excel/WPS 后重跑这一句，或手动用 tmp 覆盖");

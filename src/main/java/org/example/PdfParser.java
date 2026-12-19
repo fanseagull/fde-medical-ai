@@ -22,10 +22,6 @@ import java.util.regex.Pattern;
  */
 public class PdfParser {
 
-    static final String DEFAULT_FILE =
-            "D:\\樊容辰\\尚颐堂体检报告解读助手\\HealthReport-PDF\\662610150001程珂.pdf";
-    static final String OUT_DIR = "D:\\Projects\\demo\\";
-
     /**
      * 用「提示」列的箭头当锚点定位列：项目名 缩写 结果 提示 参考值 [单位]
      * 结果列兼容两种：数值（2.57）和定性（阴性 / 阳性）
@@ -38,12 +34,18 @@ public class PdfParser {
         System.setOut(new java.io.PrintStream(
                 new java.io.FileOutputStream(java.io.FileDescriptor.out), true, StandardCharsets.UTF_8));
 
-        // 命令行传文件路径；不传就用程珂那份
-        String file = args.length > 0 ? args[0] : DEFAULT_FILE;
+        // 必须传入一份 PDF 的路径
+        if (args.length == 0) {
+            System.out.println("用法: PdfParser <报告PDF路径>");
+            System.out.println("示例: PdfParser \"reports/662610150001某某.pdf\"");
+            return;
+        }
+        String file = args[0];
         String fileName = new File(file).getName();
         String baseName = fileName.substring(0, fileName.length() - 4);
         String outName = baseName.replaceAll("^\\d+", "");   // 去掉体检号，只留姓名
-        Path out = Paths.get(OUT_DIR + outName + "_检验结果.csv");
+        Files.createDirectories(Config.outputDir());
+        Path out = Config.outputDir().resolve(outName + "_检验结果.csv");
 
         List<String[]> rows = new ArrayList<>();
         int pages = 0;
